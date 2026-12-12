@@ -1,15 +1,16 @@
 use std::fs;
+use std::mem::type_info::Bool;
 use std::path::Path;
 use graphml::{parse_graphml, Edge, Node};
+use crate::Node::MyNode;
 
-#[derive(Debug)]
 pub struct Graph{
     // Graph Information
-    nodes: Vec<Node>,
+    nodes: Vec<MyNode>,
     edges: Vec<Edge>,
 
     //  Global Variable
-    LevelZeroPtr: Vec<*mut Node>,
+    LevelZeroPtr: Vec<Option<String>>,
     xTopAdjustment: usize,
     yTopAdjustment: usize,
 
@@ -21,14 +22,15 @@ pub struct Graph{
 }
 
 impl Graph{
-    pub fn new_from_file(file_path: Box<Path>) -> Result<self::Graph, String> {
+    pub fn new_from_file(file_path: Box<Path>) -> Result<Graph, String> {
         let graph_str = fs::read_to_string(file_path)
             .expect("Should have been able to read the file");
 
         let (vec_node, vec_edge) = parse_graphml(&*graph_str).map_err(|err| err.to_string())?;
 
         Ok(Graph{
-            nodes: vec_node,
+            nodes: vec_node.iter()
+                .map(|node| MyNode::new(node, &vec_node, &vec_edge)).collect::<Vec<MyNode>>(),
             edges: vec_edge,
             LevelZeroPtr: Vec::new(),
             xTopAdjustment: 0,
@@ -40,48 +42,56 @@ impl Graph{
         })
     }
 
-    // Der Parent des Aktuellen Node
-    pub fn Parent(node: Node){
+    fn update_level_zero_ptr(
+        &mut self,
+        node: &MyNode,
+    ) {
+        if self.LevelZeroPtr.len() <=  node.depth{
+            self.LevelZeroPtr.resize(node.depth + 1, None);
+        }
+
+        self.LevelZeroPtr[node.depth] = Some(node.my_node.id.clone());
+    }
+
+    pub fn POSITIONETREE(Node: MyNode) -> bool {
+        true
+    }
+
+    pub fn FIRSTWALK(Node: MyNode, Level: usize) {
 
     }
 
-    // Das leftmost Node des Aktuellen Node
-    pub fn FIRSTCHILD(node: Node){
+    pub fn SECONDWALK(Node: MyNode, Level: usize, Modsum: usize) {
 
     }
 
-    // Das nähste Linke Geschwisterchen des Aktuellen Node
-    pub fn LEFTSIBLING(node: Node){
+    pub fn APPORTION(Node: MyNode, Level: usize) {
 
     }
 
-    // Das nähste Rechte Geschwisterchen des Aktuellen Node
-    pub fn RIGHTSIBLING(node: Node){
+    pub fn GETLEFTMOST(Node: MyNode, Level: usize, Depth: usize) -> String {
 
     }
 
-    // Die aktuelle x-Kordinate des Aktuellen Knotens
-    pub fn XCOORD(node: Node){
+    pub fn MEANNOESIZE(LeftNode: MyNode, RightNode: MyNode) -> f64 {
 
     }
 
-    // Die aktuelle y-Kordinate des Aktuellen Knotens
-    pub fn YCOORD(node: Node){
+    pub fn CHECKESTSRANGE(xValue: f64, yValue:f64) -> bool {
 
     }
 
-    // Die vorläufige x-Kordinate des Aktuellen Knotens
-    pub fn PRELIM(node: Node){
+    pub fn INITPREVNODELISZT() {
 
     }
 
-    // Der Modifier Wert des Aktuellen Knotens
-    pub fn MODIFIER(node: Node){
+    pub fn GETPREVNODELEVEL(Level: usize) -> String {
 
     }
 
-    // Der Nächste linke Nachbar der Aktuellen Knotens
-    pub fn LEFTNEIGBORST(node: Node){
+    pub fn STEPREVNODEATLEVEL (Level: usize, Node: MyNode) {
 
     }
+
+
 }
