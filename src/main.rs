@@ -1,7 +1,9 @@
 use std::path::Path;
+use crate::tree_render::TreeRenderer;
 
 mod node;
 mod walkerAlgorithmus;
+mod tree_render;
 
 fn main() {
     let graph_path = Path::new("./Daten/BJL-Tree-1.graphml");
@@ -23,6 +25,17 @@ fn main() {
                 node.MODIFIER
             );
         }
+
+        // Baum zeichnen und als PNG speichern
+        let renderer = TreeRenderer::default();
+
+        renderer.save_png(
+            &graph,
+            "./Ausgabe/BJL-Tree-1.png"
+        ).expect("Fehler beim Zeichnen des Baums");
+
+        println!("Baum wurde als PNG gespeichert.");
+
     } else {
         println!("No root node found");
     }
