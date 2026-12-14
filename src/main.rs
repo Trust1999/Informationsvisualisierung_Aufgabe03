@@ -1,14 +1,29 @@
-use std::fs;
 use std::path::Path;
-use graphml::parse_graphml;
-use crate::graph::Graph;
 
-mod graph;
-mod Node;
+mod node;
+mod walkerAlgorithmus;
 
 fn main() {
     let graph_path = Path::new("./Daten/BJL-Tree-1.graphml");
 
-    let graph = Graph::new_from_file(graph_path.into()).expect("Error creating graph");
+    let mut graph = walkerAlgorithmus::WalkerAlgorithmus::new_from_file(
+        graph_path.into()
+    ).expect("Error creating graph");
 
+    let root_id = "root";
+
+    if graph.POSITIONETREE(root_id) {
+        for node in &graph.nodes {
+            println!(
+                "Node {}: X = {}, Y = {}, PRELIM = {}, MODIFIER = {}",
+                node.my_node.id,
+                node.XCOORD,
+                node.YCOORD,
+                node.PRELIM,
+                node.MODIFIER
+            );
+        }
+    } else {
+        println!("No root node found");
+    }
 }
