@@ -9,8 +9,6 @@ pub struct MyNode {
     pub rightsibling: Option<String>,
     pub leftneigborst: Option<String>,
 
-    pub depth: usize,
-
     // Die aktuelle x-Kordinate des Aktuellen Knotens
     pub XCOORD: f64,
     // Die aktuelle y-Kordinate des Aktuellen Knotens
@@ -21,13 +19,13 @@ pub struct MyNode {
     pub MODIFIER: f64,
 }
 
+#[allow(non_snake_case)]
 impl MyNode {
-    pub fn new(node: &Node, nodes: &Vec<Node>, edges: &Vec<Edge>) -> MyNode {
-        let parent = Self::PARENT(&node, nodes, edges);
-        let firstchild = Self::FIRSTCHILD(&node, nodes, edges);
-        let leftsibling = Self::LEFTSIBLING(&node, &parent, nodes, edges);
-        let rightsibling = Self::RIGHTSIBLING(&node, &parent, nodes, edges);
-        let depth = Self::depth(&node, nodes, edges);
+    pub fn new(node: &Node, nodes: &[Node], edges: &[Edge]) -> MyNode {
+        let parent = Self::PARENT(node, nodes, edges);
+        let firstchild = Self::FIRSTCHILD(node, nodes, edges);
+        let leftsibling = Self::LEFTSIBLING(node, &parent, nodes, edges);
+        let rightsibling = Self::RIGHTSIBLING(node, &parent, nodes, edges);
 
         MyNode {
             my_node: node.clone(),
@@ -36,7 +34,6 @@ impl MyNode {
             leftsibling,
             rightsibling,
             leftneigborst: None,
-            depth,
             XCOORD: 0.0,
             YCOORD: 0.0,
             PRELIM: 0.0,
@@ -52,7 +49,7 @@ impl MyNode {
     }
 
     // Der Parent des Aktuellen Node
-    fn PARENT(node: &Node, nodes: &Vec<Node>, edges: &Vec<Edge>) -> Option<String> {
+    fn PARENT(node: &Node, nodes: &[Node], edges: &[Edge]) -> Option<String> {
         let edge = edges.iter().find(|edge| edge.target == node.id)?;
 
         nodes
@@ -62,7 +59,7 @@ impl MyNode {
     }
 
     // Das leftmost Node des Aktuellen Node
-    pub fn FIRSTCHILD(node: &Node, nodes: &Vec<Node>, edges: &Vec<Edge>) -> Option<String> {
+    pub fn FIRSTCHILD(node: &Node, nodes: &[Node], edges: &[Edge]) -> Option<String> {
         let edge = edges
             .iter()
             .filter(|edge| edge.source == node.id)
@@ -78,8 +75,8 @@ impl MyNode {
     pub fn LEFTSIBLING(
         node: &Node,
         parent_id: &Option<String>,
-        nodes: &Vec<Node>,
-        edges: &Vec<Edge>,
+        nodes: &[Node],
+        edges: &[Edge],
     ) -> Option<String> {
         let parent_id = parent_id.as_ref()?;
 
@@ -104,8 +101,8 @@ impl MyNode {
     pub fn RIGHTSIBLING(
         node: &Node,
         parent_id: &Option<String>,
-        nodes: &Vec<Node>,
-        edges: &Vec<Edge>,
+        nodes: &[Node],
+        edges: &[Edge],
     ) -> Option<String> {
         let parent_id = parent_id.as_ref()?;
 
@@ -124,31 +121,5 @@ impl MyNode {
         } else {
             Some(children[index + 1].id.clone())
         }
-    }
-
-    // Bestimmt die Tiefe eines Knotens
-    fn depth(node: &Node, nodes: &Vec<Node>, edges: &Vec<Edge>) -> usize {
-        let mut depth: usize = 0;
-        let mut id = node.id.clone();
-
-        loop {
-            let edge = edges.iter().find(|edge| edge.target == id);
-
-            match edge {
-                Some(edge) => {
-                    let parent = nodes.iter().find(|n| n.id == edge.source);
-
-                    match parent {
-                        Some(parent) => {
-                            id = parent.id.clone();
-                            depth += 1;
-                        }
-                        None => break,
-                    }
-                }
-                None => break,
-            }
-        }
-        depth
     }
 }

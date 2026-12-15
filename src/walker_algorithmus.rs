@@ -1,13 +1,12 @@
-use std::fs;
 use crate::node::MyNode;
-use graphml::{Edge, parse_graphml, Node};
+use graphml::parse_graphml;
+use std::fs;
 use std::path::Path;
 
 #[allow(non_snake_case)]
 pub struct WalkerAlgorithmus {
     // Graph Information
     pub nodes: Vec<MyNode>,
-    edges: Vec<Edge>,
 
     //  Global Variable
     LevelZeroPtr: Vec<Option<String>>,
@@ -21,6 +20,7 @@ pub struct WalkerAlgorithmus {
     SubtreeSeperation: f64,
 }
 
+#[allow(non_snake_case)]
 impl WalkerAlgorithmus {
     pub fn new_from_file(file_path: Box<Path>) -> Result<WalkerAlgorithmus, String> {
         let graph_str =
@@ -29,14 +29,13 @@ impl WalkerAlgorithmus {
         // allen <edge>-Elementen ein Label geben, damit Parsen geht
         let graph_str = graph_str.replace("<edge ", "<edge label=\"tree\" ");
 
-        let (vec_node, vec_edge) = parse_graphml(&*graph_str).map_err(|err| err.to_string())?;
+        let (vec_node, vec_edge) = parse_graphml(&graph_str).map_err(|err| err.to_string())?;
 
         Ok(WalkerAlgorithmus {
             nodes: vec_node
                 .iter()
                 .map(|node| MyNode::new(node, &vec_node, &vec_edge))
                 .collect::<Vec<MyNode>>(),
-            edges: vec_edge,
             LevelZeroPtr: Vec::new(),
             xTopAdjustment: 0.0,
             yTopAdjustment: 0.0,
@@ -49,9 +48,7 @@ impl WalkerAlgorithmus {
 
     // Hilfsfunktionen
     fn get_index(&self, id: &str) -> Option<usize> {
-        self.nodes
-            .iter()
-            .position(|node| node.my_node.id == id)
+        self.nodes.iter().position(|node| node.my_node.id == id)
     }
 
     pub fn POSITIONETREE(&mut self, root_id: &str) -> bool {
@@ -72,8 +69,7 @@ impl WalkerAlgorithmus {
     fn FIRSTWALK(&mut self, Node: usize, Level: usize) {
         let Previous = self.GETPREVNODELEVEL(Level);
 
-        self.nodes[Node].leftneigborst = Previous
-            .map(|index| self.nodes[index].my_node.id.clone());
+        self.nodes[Node].leftneigborst = Previous.map(|index| self.nodes[index].my_node.id.clone());
 
         self.STEPREVNODEATLEVEL(Level, Node);
 
@@ -90,15 +86,21 @@ impl WalkerAlgorithmus {
                 self.nodes[Node].PRELIM = 0.0;
             }
         } else {
-            let Leftmost = self.nodes[Node].firstchild.clone()
-                .and_then(|id| self.get_index(&id)).unwrap();
+            let Leftmost = self.nodes[Node]
+                .firstchild
+                .clone()
+                .and_then(|id| self.get_index(&id))
+                .unwrap();
             let mut Rightmost = Leftmost;
 
             self.FIRSTWALK(Leftmost, Level + 1);
 
             while self.nodes[Rightmost].rightsibling.is_some() {
-                Rightmost = self.nodes[Rightmost].rightsibling.clone()
-                    .and_then(|id| self.get_index(&id)).unwrap();
+                Rightmost = self.nodes[Rightmost]
+                    .rightsibling
+                    .clone()
+                    .and_then(|id| self.get_index(&id))
+                    .unwrap();
 
                 self.FIRSTWALK(Rightmost, Level + 1);
             }
@@ -132,25 +134,21 @@ impl WalkerAlgorithmus {
 
                 if let Some(Firstchild_id) = self.nodes[Node].firstchild.clone() {
                     let Firstchild = self.get_index(&Firstchild_id).unwrap();
-                    Result = self.SECONDWALK(
-                        Firstchild,
-                        Level + 1,
-                        Modsum + self.nodes[Node].MODIFIER);
+                    Result =
+                        self.SECONDWALK(Firstchild, Level + 1, Modsum + self.nodes[Node].MODIFIER);
                 }
 
-                if Result {
-                    if let Some(RightSibling_id) = self.nodes[Node].rightsibling.clone() {
-                        let RightSibling = self.get_index(&RightSibling_id).unwrap();
-                        // KORREKTUR: Der rechte Geschwisterknoten liegt auf derselben
-                        // Ebene wie Node, also "Level" statt "Level + 1". Das PDF
-                        // selbst schreibt (Figur 3) fälschlich "Level + 1" für
-                        // beide rekursiven Aufrufe; mit "Level + 1" würde sich die
-                        // Tiefe mit jedem Geschwisterknoten künstlich erhöhen, was
-                        // Aesthetic 1 ("Nodes at the same level ... lie along a
-                        // straight line") verletzt und zusätzlich MaxDepth-Vergleiche
-                        // verfälscht.
-                        Result = self.SECONDWALK(RightSibling, Level, Modsum);
-                    }
+                if Result && let Some(RightSibling_id) = self.nodes[Node].rightsibling.clone() {
+                    let RightSibling = self.get_index(&RightSibling_id).unwrap();
+                    // KORREKTUR: Der rechte Geschwisterknoten liegt auf derselben
+                    // Ebene wie Node, also "Level" statt "Level + 1". Das PDF
+                    // selbst schreibt (Figur 3) fälschlich "Level + 1" für
+                    // beide rekursiven Aufrufe; mit "Level + 1" würde sich die
+                    // Tiefe mit jedem Geschwisterknoten künstlich erhöhen, was
+                    // Aesthetic 1 ("Nodes at the same level ... lie along a
+                    // straight line") verletzt und zusätzlich MaxDepth-Vergleiche
+                    // verfälscht.
+                    Result = self.SECONDWALK(RightSibling, Level, Modsum);
                 }
             } else {
                 Result = false;
@@ -162,7 +160,9 @@ impl WalkerAlgorithmus {
     }
 
     pub fn APPORTION(&mut self, Node: usize, Level: usize) {
-        let mut Leftmost: Option<usize> = self.nodes[Node].firstchild.clone()
+        let mut Leftmost: Option<usize> = self.nodes[Node]
+            .firstchild
+            .clone()
             .and_then(|id| self.get_index(&id));
 
         let mut CompareDepth = 1;
@@ -171,8 +171,11 @@ impl WalkerAlgorithmus {
         while Leftmost.is_some() && CompareDepth <= DepthToStop {
             let Leftmost_cur = Leftmost.unwrap();
 
-            let Neighbor_cur = match self.nodes[Leftmost_cur].leftneigborst.clone()
-                .and_then(|id| self.get_index(&id)) {
+            let Neighbor_cur = match self.nodes[Leftmost_cur]
+                .leftneigborst
+                .clone()
+                .and_then(|id| self.get_index(&id))
+            {
                 Some(n) => n,
                 None => break,
             };
@@ -180,8 +183,8 @@ impl WalkerAlgorithmus {
             let mut LeftModesum = 0.0;
             let mut RightModesum = 0.0;
 
-            let mut AncestorLeftmost = Leftmost_cur.clone();
-            let mut AncestorNeighbor = Neighbor_cur.clone();
+            let mut AncestorLeftmost = Leftmost_cur;
+            let mut AncestorNeighbor = Neighbor_cur;
 
             // Verlasse eher die Schleife wenn nichts mehr gefunden wird
             for _ in 0..CompareDepth {
@@ -215,7 +218,9 @@ impl WalkerAlgorithmus {
                     }
 
                     LeftSiblings += 1;
-                    TempPtr = self.nodes[current].leftsibling.clone()
+                    TempPtr = self.nodes[current]
+                        .leftsibling
+                        .clone()
                         .and_then(|id| self.get_index(&id));
                 }
 
@@ -232,9 +237,9 @@ impl WalkerAlgorithmus {
                     // zu Beginn (= Node) so gut wie nie gleich AncestorNeighbor
                     // ist.
                     while TempPtr_Some != AncestorNeighbor {
-                        self.nodes[TempPtr_Some].PRELIM = self.nodes[TempPtr_Some].PRELIM + MoveDistance;
-                        self.nodes[TempPtr_Some].MODIFIER = self.nodes[TempPtr_Some].MODIFIER + MoveDistance;
-                        MoveDistance = MoveDistance - Portion;
+                        self.nodes[TempPtr_Some].PRELIM += MoveDistance;
+                        self.nodes[TempPtr_Some].MODIFIER += MoveDistance;
+                        MoveDistance -= Portion;
                         let LeftSibling_id = self.nodes[TempPtr_Some].leftsibling.clone();
                         match LeftSibling_id {
                             Some(l) => TempPtr_Some = self.get_index(&l).unwrap(),
@@ -250,7 +255,9 @@ impl WalkerAlgorithmus {
             Leftmost = if self.nodes[Leftmost_cur].firstchild.is_none() {
                 self.GETLEFTMOST(Node, 0, CompareDepth)
             } else {
-                self.nodes[Leftmost_cur].firstchild.clone()
+                self.nodes[Leftmost_cur]
+                    .firstchild
+                    .clone()
                     .and_then(|id| self.get_index(&id))
             }
         }
@@ -262,14 +269,20 @@ impl WalkerAlgorithmus {
         } else if self.nodes[Node].firstchild.is_none() {
             None
         } else {
-            let mut Rightmost = self.nodes[Node].firstchild.clone()
-                .and_then(|id| self.get_index(&id)).unwrap();
+            let mut Rightmost = self.nodes[Node]
+                .firstchild
+                .clone()
+                .and_then(|id| self.get_index(&id))
+                .unwrap();
 
             let mut Leftmost = self.GETLEFTMOST(Rightmost, Level + 1, Depth);
 
             while Leftmost.is_none() && self.nodes[Rightmost].rightsibling.is_some() {
-                Rightmost = self.nodes[Rightmost].rightsibling.clone()
-                    .and_then(|id| self.get_index(&id)).unwrap();
+                Rightmost = self.nodes[Rightmost]
+                    .rightsibling
+                    .clone()
+                    .and_then(|id| self.get_index(&id))
+                    .unwrap();
                 Leftmost = self.GETLEFTMOST(Rightmost, Level + 1, Depth);
             }
 
@@ -277,7 +290,7 @@ impl WalkerAlgorithmus {
         }
     }
 
-    pub fn MEANNODESIZE(&mut self, LeftNode: usize, RightNode: usize) -> f64 {
+    pub fn MEANNODESIZE(&mut self, _LeftNode: usize, _RightNode: usize) -> f64 {
         // Alle Knoten haben momentan die gleiche Breite.
         // RIGHTSIZE(left) + LEFTSIZE(right)
         1.0
@@ -288,8 +301,7 @@ impl WalkerAlgorithmus {
     }
 
     pub fn INITPREVNODELISZT(&mut self) {
-        self.LevelZeroPtr =
-            vec![None; self.nodes.len() + 1];
+        self.LevelZeroPtr = vec![None; self.nodes.len() + 1];
     }
 
     pub fn GETPREVNODELEVEL(&mut self, Level: usize) -> Option<usize> {
@@ -304,8 +316,6 @@ impl WalkerAlgorithmus {
             self.LevelZeroPtr.resize(Level + 1, None);
         }
 
-        self.LevelZeroPtr[Level] =
-            Some(self.nodes[Node].my_node.id.clone());
+        self.LevelZeroPtr[Level] = Some(self.nodes[Node].my_node.id.clone());
     }
 }
-
