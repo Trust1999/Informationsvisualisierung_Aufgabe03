@@ -26,6 +26,8 @@ fn main() {
             );
         }
 
+        println!("Walker Algorithmus erfolgreich beendet");
+
         // Baum zeichnen und als PNG speichern
         let renderer = TreeRenderer::default();
 

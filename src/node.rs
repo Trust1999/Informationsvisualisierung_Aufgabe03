@@ -1,5 +1,6 @@
 use graphml::{Edge, Node};
 
+#[allow(non_snake_case)]
 pub struct MyNode {
     pub my_node: Node,
     pub parent: Option<String>,
@@ -124,18 +125,6 @@ impl MyNode {
             Some(children[index + 1].id.clone())
         }
     }
-
-    // Der Nächste linke Nachbar der Aktuellen Knotens
-    /*pub fn LEFTNEIGBORST(
-        node: &Node,
-        parent_id: &Option<String>,
-        nodes: &Vec<Node>,
-        edges: &Vec<Edge>,
-    ) -> Option<String> {
-        let parent_id = parent_id.as_ref()?;
-
-        Option::None
-    }*/
 
     // Bestimmt die Tiefe eines Knotens
     fn depth(node: &Node, nodes: &Vec<Node>, edges: &Vec<Edge>) -> usize {

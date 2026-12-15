@@ -5,3 +5,4 @@ edition = "2024"
 
 [dependencies]
 graphml = "0.1.25"
+plotters = "0.3.7"
