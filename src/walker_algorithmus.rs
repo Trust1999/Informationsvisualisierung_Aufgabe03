@@ -39,11 +39,19 @@ impl WalkerAlgorithmus {
             LevelZeroPtr: Vec::new(),
             xTopAdjustment: 0.0,
             yTopAdjustment: 0.0,
-            LevelSeperation: 5.0,
+            LevelSeperation: 10.0,
             MaxDepth: usize::MAX,
             SiblingSeperation: 5.0,
-            SubtreeSeperation: 5.0,
+            SubtreeSeperation: 15.0,
         })
+    }
+
+    pub fn get_LevelSeperation(&self) -> f64 {
+        self.LevelSeperation
+    }
+
+    pub fn get_SiblingSeperation(&self) -> f64 {
+        self.SiblingSeperation
     }
 
     // Hilfsfunktionen
