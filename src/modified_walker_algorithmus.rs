@@ -174,19 +174,19 @@ impl ModifiedWalkerAlgorithmus {
                 s_plus_0 += self.nodes[v_plus_0].MODIFIER;
             }
 
-            if let Some(v_minus_i_id) = self.NEXTRIGHT(v_minus_i) {
-                if self.NEXTRIGHT(v_plus_0).is_none() {
-                    self.nodes[v_plus_0].thread = Some(v_minus_i_id);
-                    self.nodes[v_plus_0].MODIFIER += s_minus_i - s_plus_0;
-                }
+            if let Some(v_minus_i_id) = self.NEXTRIGHT(v_minus_i)
+                && self.NEXTRIGHT(v_plus_0).is_none(){
+
+                self.nodes[v_plus_0].thread = Some(v_minus_i_id);
+                self.nodes[v_plus_0].MODIFIER += s_minus_i - s_plus_0;
             }
 
-            if let Some(v_plus_i_id) = self.NEXTLEFT(v_plus_i) {
-                if self.NEXTLEFT(v_minus_0).is_none() {
-                    self.nodes[v_minus_0].thread = Some(v_plus_i_id);
-                    self.nodes[v_minus_0].MODIFIER += s_plus_i - s_minus_0;
-                    defaultAncestor = v;
-                }
+            if let Some(v_plus_i_id) = self.NEXTLEFT(v_plus_i)
+                && self.NEXTLEFT(v_minus_0).is_none(){
+
+                self.nodes[v_minus_0].thread = Some(v_plus_i_id);
+                self.nodes[v_minus_0].MODIFIER += s_plus_i - s_minus_0;
+                defaultAncestor = v;
             }
         }
 
@@ -211,7 +211,6 @@ impl ModifiedWalkerAlgorithmus {
     }
 
     fn MOVESUBTREE(&mut self, w_minus: usize, w_plus: usize, shift: f64) {
-
         let subtrees = (self.nodes[w_plus].number - self.nodes[w_minus].number).max(1);
         self.nodes[w_plus].change -= shift / subtrees as f64;
         self.nodes[w_plus].shift += shift;
