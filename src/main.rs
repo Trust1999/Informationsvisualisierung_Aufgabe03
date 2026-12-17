@@ -45,16 +45,16 @@ fn main() {
     let mut graph_modified_walker =
         modified_walker_algorithmus::ModifiedWalkerAlgorithmus::new_from_file(graph_path.into())
             .expect("Error creating graph");
+    
+    graph_modified_walker.TREELAYOUT(root_id);
+    for node in &graph_modified_walker.nodes {
+        println!(
+        "Node {}: X = {}, Y = {}, PRELIM = {}, MODIFIER = {}",
+        node.my_node.id, node.XCOORD, node.YCOORD, node.PRELIM, node.MODIFIER
+        );
+    }
 
-    if graph_modified_walker.POSITIONETREE(root_id) {
-        for node in &graph_modified_walker.nodes {
-            println!(
-                "Node {}: X = {}, Y = {}, PRELIM = {}, MODIFIER = {}",
-                node.my_node.id, node.XCOORD, node.YCOORD, node.PRELIM, node.MODIFIER
-            );
-        }
-
-        println!("Walker Algorithmus erfolgreich beendet");
+    println!("Walker Algorithmus erfolgreich beendet");
 
         // Baum zeichnen und als PNG speichern
         /*let renderer_default = TreeRenderer::default();
@@ -80,5 +80,4 @@ fn main() {
         } else {
             println!("No root node found");
         */
-    }
 }

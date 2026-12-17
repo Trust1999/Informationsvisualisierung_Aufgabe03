@@ -11,6 +11,7 @@ pub struct MyNode {
 
     pub depth: usize,
 
+    // Parameter Walker
     // Die aktuelle x-Kordinate des Aktuellen Knotens
     pub XCOORD: f64,
     // Die aktuelle y-Kordinate des Aktuellen Knotens
@@ -19,6 +20,15 @@ pub struct MyNode {
     pub PRELIM: f64,
     // Der Modifier Wert des Aktuellen Knotens
     pub MODIFIER: f64,
+
+    // Parameter Modified Walker
+    pub thread: usize,
+    pub children: Option<Vec<String>>,
+    pub lastchild: Option<String>,
+    pub change: f64,
+    pub shift: f64,
+    pub number: f64,
+    pub ancestor: usize,
 }
 
 #[allow(non_snake_case)]
@@ -30,6 +40,14 @@ impl MyNode {
         let rightsibling = Self::RIGHTSIBLING(node, &parent, nodes, edges);
         let depth = Self::depth(node, nodes, edges);
 
+        let thread = 0;
+        let children = Self::CHILDREN(node, nodes, edges);
+        let lastchild = Self::LASTCHILD(node, nodes, edges);
+        let change = 0.0;
+        let shift = 0.0;
+        let number = 0.0;
+        let ancestor = 0;
+
         MyNode {
             my_node: node.clone(),
             parent,
@@ -38,10 +56,19 @@ impl MyNode {
             rightsibling,
             leftneigborst: None,
             depth,
+
             XCOORD: 0.0,
             YCOORD: 0.0,
             PRELIM: 0.0,
             MODIFIER: 0.0,
+
+            thread,
+            children,
+            lastchild,
+            change,
+            shift,
+            number,
+            ancestor,
         }
     }
 
@@ -63,7 +90,7 @@ impl MyNode {
     }
 
     // Das leftmost Node des Aktuellen Node
-    pub fn FIRSTCHILD(node: &Node, nodes: &[Node], edges: &[Edge]) -> Option<String> {
+    fn FIRSTCHILD(node: &Node, nodes: &[Node], edges: &[Edge]) -> Option<String> {
         let edge = edges
             .iter()
             .filter(|edge| edge.source == node.id)
@@ -76,7 +103,7 @@ impl MyNode {
     }
 
     // Das nähste Linke Geschwisterchen des Aktuellen Node
-    pub fn LEFTSIBLING(
+    fn LEFTSIBLING(
         node: &Node,
         parent_id: &Option<String>,
         nodes: &[Node],
@@ -102,7 +129,7 @@ impl MyNode {
     }
 
     // Das nähste Rechte Geschwisterchen des Aktuellen Node
-    pub fn RIGHTSIBLING(
+    fn RIGHTSIBLING(
         node: &Node,
         parent_id: &Option<String>,
         nodes: &[Node],
@@ -125,6 +152,40 @@ impl MyNode {
         } else {
             Some(children[index + 1].id.clone())
         }
+    }
+
+    fn CHILDREN(
+        node: &Node,
+        nodes: &[Node],
+        edges: &[Edge]
+    ) -> Option<Vec<String>> {
+        let mut children: Vec<String> = edges
+            .iter()
+            .filter(|edge| edge.source == *node.id)
+            .filter_map(|edge| nodes.iter().find(|n| n.id == edge.target))
+            .map(|n| n.id.clone())
+            .collect();
+
+        children.sort_by_key(|id| Self::id_to_numbers(id));
+
+        if children.is_empty() {
+            None
+        } else {
+            Some(children)
+        }
+    }
+
+    // Das rightmost Node des Aktuellen Node
+    fn LASTCHILD(node: &Node, nodes: &[Node], edges: &[Edge]) -> Option<String> {
+        let edge = edges
+            .iter()
+            .filter(|edge| edge.source == node.id)
+            .max_by_key(|edge| Self::id_to_numbers(&edge.target))?;
+
+        nodes
+            .iter()
+            .find(|n| n.id == edge.target)
+            .map(|n| n.id.clone())
     }
 
     fn depth(node: &Node, nodes: &[Node], edges: &[Edge]) -> usize {
