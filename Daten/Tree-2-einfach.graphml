@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="myFunctions">
+<key id="tree" for="edge" attr.name="tree" attr.type="double"/>
+<graph>
+<node id="root" type="class"/>
+<node id="layer.1.1" type="class"/>
+<node id="layer.2.1-1" type="class"/>
+<node id="layer.2.1-2" type="class"/>
+<node id="layer.1.2" type="class"/>
+<node id="layer.2.2-1" type="class"/>
+<node id="layer.2.2-2" type="class"/>
+<edge source="root" target="layer.1.1">
+<data key="tree"></data>
+</edge>
+<edge source="layer.1.1" target="layer.2.1-1">
+<data key="tree"></data>
+</edge>
+<edge source="layer.1.1" target="layer.2.1-2">
+<data key="tree"></data>
+</edge>
+<edge source="root" target="layer.1.2">
+<data key="tree"></data>
+</edge>
+<edge source="layer.1.2" target="layer.2.2-1">
+<data key="tree"></data>
+</edge>
+<edge source="layer.1.2" target="layer.2.2-2">
+<data key="tree"></data>
+</edge>
+</graph>
+</graphml>
