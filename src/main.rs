@@ -45,7 +45,7 @@ fn main() {
     let mut graph_modified_walker =
         modified_walker_algorithmus::ModifiedWalkerAlgorithmus::new_from_file(graph_path.into())
             .expect("Error creating graph");
-    
+
     graph_modified_walker.TREELAYOUT(root_id);
     for node in &graph_modified_walker.nodes {
         println!(
@@ -54,7 +54,7 @@ fn main() {
         );
     }
 
-    println!("Walker Algorithmus erfolgreich beendet");
+    println!("Modifizierter Walker Algorithmus erfolgreich beendet");
 
         // Baum zeichnen und als PNG speichern
         /*let renderer_default = TreeRenderer::default();
