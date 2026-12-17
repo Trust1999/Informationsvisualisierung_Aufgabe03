@@ -63,8 +63,26 @@ impl ModifiedWalkerAlgorithmus {
     }
 
     fn FIRSTWALK(&mut self, v: usize) {
+        /*
+        Blätter mit leftsibling bekommen PRELIM = 0.0:
+        Wenn layer.2.1-2 ein Blatt ist und layer.2.1-1 sein linker Nachbar (w), haben beide weder Kinder noch Threads.
+        In APPORTION sind NEXTRIGHT(v_minus_i) und NEXTLEFT(v_plus_i) daher None, sodass die while-Schleife übersprungen
+        wird. Weil FIRSTWALK für Blätter pauschal PRELIM = 0.0 setzt, bleiben layer.2.1-1 bis layer.2.1-6 alle bei
+        PRELIM = 0.0 und erhalten nach SECONDWALK denselben X-Wert (-8.75).
+        In Walkers / Buchheims Algorithmus (Abschnitt 3 & Anhang A, FIRSTWALK) erhält ein Knoten mit linkem
+        Geschwisterknoten w als vorläufige Position prelim(w) + distance (falls er kein innerer Knoten mit midpoint ist,
+        wird dieser Wert genutzt; bei Blättern bleibt prelim(w) + distance erhalten).
+        */
         if self.nodes[v].firstchild.is_none() {
-            self.nodes[v].PRELIM = 0.0;
+            if let Some(w_id) = self.nodes[v].leftsibling.clone() {
+                if let Some(w) = self.get_index(&w_id) {
+                    self.nodes[v].PRELIM = self.nodes[w].PRELIM + self.distance;
+                } else {
+                    self.nodes[v].PRELIM = 0.0;
+                }
+            } else {
+                self.nodes[v].PRELIM = 0.0;
+            }
         } else {
             let mut defaultAncestor = self.nodes[v]
                 .firstchild
@@ -85,20 +103,12 @@ impl ModifiedWalkerAlgorithmus {
                 .clone()
                 .and_then(|id| self.get_index(&id))
                 .unwrap();
-            println!(
-                "v = {} ({}), firstchild = {:?}",
-                v, self.nodes[v].my_node.id, self.nodes[v].firstchild
-            );
 
             let lastchild = self.nodes[v]
                 .lastchild
                 .clone()
                 .and_then(|id| self.get_index(&id))
                 .unwrap();
-            println!(
-                "v = {} ({}), lastchild = {:?}",
-                v, self.nodes[v].my_node.id, self.nodes[v].firstchild
-            );
 
             let midpoint = 0.5 * (self.nodes[firstchild].PRELIM + self.nodes[lastchild].PRELIM);
 
