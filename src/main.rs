@@ -49,35 +49,22 @@ fn main() {
     graph_modified_walker.TREELAYOUT(root_id);
     for node in &graph_modified_walker.nodes {
         println!(
-        "Node {}: X = {}, Y = {}, PRELIM = {}, MODIFIER = {}",
-        node.my_node.id, node.XCOORD, node.YCOORD, node.PRELIM, node.MODIFIER
+            "Node {}: X = {}, Y = {}, PRELIM = {}, MODIFIER = {}",
+            node.my_node.id, node.XCOORD, node.YCOORD, node.PRELIM, node.MODIFIER
         );
     }
 
     println!("Modifizierter Walker Algorithmus erfolgreich beendet");
 
-        // Baum zeichnen und als PNG speichern
-        /*let renderer_default = TreeRenderer::default();
+    // Modifizierten Baum zeichnen und als PNG speichern
+    let renderer_modified = TreeRenderer::default();
 
-            renderer_default
-                .save_png(
-                    &graph_modified_walker,
-                    "./Ausgabe/BJL-Tree-3.png"
-                )
-                .expect("Fehler beim Zeichnen");
+    let (width, height) = renderer_modified
+        .save_png_auto(&graph_modified_walker, "./Ausgabe/BJL-Tree-modified.png")
+        .expect("Fehler beim Zeichnen des modifizierten Baums");
 
-            let renderer_style = TreeRenderer::default()
-                .with_style(100, 30);
-
-            let (width, height) = renderer_style
-                .save_png_auto(
-                    &graph_modified_walker,
-                    "./Ausgabe/BJL-Tree-4.png"
-                )
-                .expect("Fehler beim Zeichnen");
-
-            println!("PNG-Größe: {} x {} Pixel", width, height);
-        } else {
-            println!("No root node found");
-        */
+    println!(
+        "Modifizierter Baum gespeichert ({} x {} Pixel)",
+        width, height
+    );
 }

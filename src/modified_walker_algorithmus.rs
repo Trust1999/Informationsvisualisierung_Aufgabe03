@@ -6,7 +6,7 @@ use std::path::Path;
 #[allow(non_snake_case)]
 pub struct ModifiedWalkerAlgorithmus {
     pub nodes: Vec<MyNode>,
-    distance: f64,
+    pub distance: f64,
 }
 
 #[allow(non_snake_case)]
@@ -26,6 +26,16 @@ impl ModifiedWalkerAlgorithmus {
                 .collect::<Vec<MyNode>>(),
             distance: 5.0,
         })
+    }
+
+    /// Horizontaler Abstand zwischen Geschwistern.
+    pub fn get_SiblingSeperation(&self) -> f64 {
+        self.distance
+    }
+
+    /// Vertikaler Abstand zwischen Ebenen (SECONDWALK verwendet die Tiefe).
+    pub fn get_LevelSeperation(&self) -> f64 {
+        1.0
     }
 
     fn get_index(&self, id: &str) -> Option<usize> {
@@ -56,7 +66,6 @@ impl ModifiedWalkerAlgorithmus {
         if self.nodes[v].firstchild.is_none() {
             self.nodes[v].PRELIM = 0.0;
         } else {
-
             let mut defaultAncestor = self.nodes[v]
                 .firstchild
                 .clone()
@@ -91,8 +100,7 @@ impl ModifiedWalkerAlgorithmus {
                 v, self.nodes[v].my_node.id, self.nodes[v].firstchild
             );
 
-            let midpoint =
-                0.5 * (self.nodes[firstchild].PRELIM + self.nodes[lastchild].PRELIM);
+            let midpoint = 0.5 * (self.nodes[firstchild].PRELIM + self.nodes[lastchild].PRELIM);
 
             if let Some(w_id) = self.nodes[v].leftsibling.clone() {
                 let w = self.get_index(&w_id).unwrap();
@@ -193,8 +201,8 @@ impl ModifiedWalkerAlgorithmus {
     }
 
     fn MOVESUBTREE(&mut self, w_minus: usize, w_plus: usize, shift: f64) {
-        // eventul .max(1.0)
-        let subtrees = self.nodes[w_plus].number - self.nodes[w_minus].number;
+
+        let subtrees = (self.nodes[w_plus].number - self.nodes[w_minus].number).max(1);
         self.nodes[w_plus].change -= shift / subtrees as f64;
         self.nodes[w_plus].shift += shift;
 

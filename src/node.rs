@@ -154,11 +154,7 @@ impl MyNode {
         }
     }
 
-    fn CHILDREN(
-        node: &Node,
-        nodes: &[Node],
-        edges: &[Edge]
-    ) -> Option<Vec<String>> {
+    fn CHILDREN(node: &Node, nodes: &[Node], edges: &[Edge]) -> Option<Vec<String>> {
         let mut children: Vec<String> = edges
             .iter()
             .filter(|edge| edge.source == *node.id)
@@ -176,27 +172,16 @@ impl MyNode {
     }
 
     // Das rightmost Node des Aktuellen Node
-    fn LASTCHILD(
-        node: &Node,
-        nodes: &[Node],
-        edges: &[Edge]
-    ) -> Option<String> {
+    fn LASTCHILD(node: &Node, nodes: &[Node], edges: &[Edge]) -> Option<String> {
         let edge = edges
             .iter()
-            .filter(|edge| {
-                edge.source == node.id && nodes.iter().any(|n| n.id == edge.target)
-            })
+            .filter(|edge| edge.source == node.id && nodes.iter().any(|n| n.id == edge.target))
             .max_by_key(|edge| Self::id_to_numbers(&edge.target))?;
 
         Some(edge.target.clone())
     }
 
-    fn NUMBER(
-        node: &Node,
-        parent_id: &Option<String>,
-        nodes: &[Node],
-        edges: &[Edge],
-    ) -> usize {
+    fn NUMBER(node: &Node, parent_id: &Option<String>, nodes: &[Node], edges: &[Edge]) -> usize {
         let Some(parent_id) = parent_id.as_ref() else {
             return 0;
         };
@@ -236,4 +221,3 @@ impl MyNode {
         depth
     }
 }
-

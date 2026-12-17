@@ -4,7 +4,44 @@ use std::path::Path;
 use plotters::prelude::*;
 use plotters::style::text_anchor::{HPos, Pos, VPos};
 
+use crate::modified_walker_algorithmus::ModifiedWalkerAlgorithmus;
+use crate::node::MyNode;
 use crate::walker_algorithmus::WalkerAlgorithmus;
+
+/// Gemeinsame Schnittstelle für Algorithmen, deren Ergebnis Baumkoordinaten enthält.
+pub trait TreeGraph {
+    fn tree_nodes(&self) -> &[MyNode];
+    fn sibling_separation(&self) -> f64;
+    fn level_separation(&self) -> f64;
+}
+
+impl TreeGraph for WalkerAlgorithmus {
+    fn tree_nodes(&self) -> &[MyNode] {
+        &self.nodes
+    }
+
+    fn sibling_separation(&self) -> f64 {
+        self.get_SiblingSeperation()
+    }
+
+    fn level_separation(&self) -> f64 {
+        self.get_LevelSeperation()
+    }
+}
+
+impl TreeGraph for ModifiedWalkerAlgorithmus {
+    fn tree_nodes(&self) -> &[MyNode] {
+        &self.nodes
+    }
+
+    fn sibling_separation(&self) -> f64 {
+        self.get_SiblingSeperation()
+    }
+
+    fn level_separation(&self) -> f64 {
+        self.get_LevelSeperation()
+    }
+}
 
 /// Zeichnet einen mit Walker positionierten Baum als PNG.
 /// Die X- und Y-Achsen werden unabhängig auf die verfügbare Bildfläche skaliert,
@@ -49,14 +86,14 @@ impl TreeRenderer {
 
     /// Leitet Knotenradius und Schriftgröße aus der Dichte des Baums sowie
     /// `SiblingSeperation` ab, damit Knoten und Beschriftungen gut zueinander passen.
-    fn adaptive_style(&self, graph: &WalkerAlgorithmus) -> (i32, u32) {
+    fn adaptive_style(&self, graph: &impl TreeGraph) -> (i32, u32) {
         let pixels_per_unit = 40.0_f64;
-        let sibling_sep = graph.get_SiblingSeperation().max(0.1);
+        let sibling_sep = graph.sibling_separation().max(0.1);
         let sibling_sep_px = sibling_sep * pixels_per_unit;
 
         let mut min_same_level_gap = f64::INFINITY;
-        for (i, a) in graph.nodes.iter().enumerate() {
-            for b in graph.nodes.iter().skip(i + 1) {
+        for (i, a) in graph.tree_nodes().iter().enumerate() {
+            for b in graph.tree_nodes().iter().skip(i + 1) {
                 if a.depth == b.depth {
                     let gap = (a.XCOORD - b.XCOORD).abs();
                     if gap > 1e-9 {
@@ -96,12 +133,12 @@ impl TreeRenderer {
 
     fn estimate_right_margin(
         &self,
-        graph: &WalkerAlgorithmus,
+        graph: &impl TreeGraph,
         node_radius: i32,
         font_size: u32,
     ) -> i32 {
         let max_chars = graph
-            .nodes
+            .tree_nodes()
             .iter()
             .map(|n| n.my_node.id.chars().count())
             .max()
@@ -122,12 +159,12 @@ impl TreeRenderer {
     }
 
     /// Berechnet eine passende PNG-Größe aus den endgültigen Walker-Koordinaten.
-    pub fn optimal_dimensions(&self, graph: &WalkerAlgorithmus) -> Result<(u32, u32), String> {
-        if graph.nodes.is_empty() {
+    pub fn optimal_dimensions(&self, graph: &impl TreeGraph) -> Result<(u32, u32), String> {
+        if graph.tree_nodes().is_empty() {
             return Err("Der Baum enthält keine Knoten.".to_string());
         }
         if graph
-            .nodes
+            .tree_nodes()
             .iter()
             .any(|n| !n.XCOORD.is_finite() || !n.YCOORD.is_finite())
         {
@@ -136,28 +173,28 @@ impl TreeRenderer {
 
         let pixels_per_unit = 40.0_f64;
         let min_x = graph
-            .nodes
+            .tree_nodes()
             .iter()
             .map(|n| n.XCOORD)
             .fold(f64::INFINITY, f64::min);
         let max_x = graph
-            .nodes
+            .tree_nodes()
             .iter()
             .map(|n| n.XCOORD)
             .fold(f64::NEG_INFINITY, f64::max);
         let min_y = graph
-            .nodes
+            .tree_nodes()
             .iter()
             .map(|n| n.YCOORD)
             .fold(f64::INFINITY, f64::min);
         let max_y = graph
-            .nodes
+            .tree_nodes()
             .iter()
             .map(|n| n.YCOORD)
             .fold(f64::NEG_INFINITY, f64::max);
 
         let x_span = (max_x - min_x).max(1.0);
-        let y_span = (max_y - min_y).max(graph.get_LevelSeperation().max(1.0));
+        let y_span = (max_y - min_y).max(graph.level_separation().max(1.0));
 
         let (node_radius, font_size) = self.adaptive_style(graph);
         let right_margin = self.estimate_right_margin(graph, node_radius, font_size);
@@ -182,7 +219,7 @@ impl TreeRenderer {
     /// und speichert den Baum als PNG.
     pub fn save_png_auto<P: AsRef<Path>>(
         &self,
-        graph: &WalkerAlgorithmus,
+        graph: &impl TreeGraph,
         output_path: P,
     ) -> Result<(u32, u32), String> {
         let (node_radius, font_size) = self.adaptive_style(graph);
@@ -213,17 +250,17 @@ impl TreeRenderer {
     /// Zeichnet die Walker-Koordinaten und speichert das Ergebnis als PNG.
     pub fn save_png<P: AsRef<Path>>(
         &self,
-        graph: &WalkerAlgorithmus,
+        graph: &impl TreeGraph,
         output_path: P,
     ) -> Result<(), String> {
-        if graph.nodes.is_empty() {
+        if graph.tree_nodes().is_empty() {
             return Err("Der Baum enthält keine Knoten.".to_string());
         }
         if self.width == 0 || self.height == 0 {
             return Err("Bildbreite und Bildhöhe müssen größer als 0 sein.".to_string());
         }
         if graph
-            .nodes
+            .tree_nodes()
             .iter()
             .any(|n| !n.XCOORD.is_finite() || !n.YCOORD.is_finite())
         {
@@ -231,22 +268,22 @@ impl TreeRenderer {
         }
 
         let min_x = graph
-            .nodes
+            .tree_nodes()
             .iter()
             .map(|n| n.XCOORD)
             .fold(f64::INFINITY, f64::min);
         let max_x = graph
-            .nodes
+            .tree_nodes()
             .iter()
             .map(|n| n.XCOORD)
             .fold(f64::NEG_INFINITY, f64::max);
         let min_y = graph
-            .nodes
+            .tree_nodes()
             .iter()
             .map(|n| n.YCOORD)
             .fold(f64::INFINITY, f64::min);
         let max_y = graph
-            .nodes
+            .tree_nodes()
             .iter()
             .map(|n| n.YCOORD)
             .fold(f64::NEG_INFINITY, f64::max);
@@ -275,13 +312,14 @@ impl TreeRenderer {
         root.fill(&WHITE)
             .map_err(|e| format!("Hintergrund konnte nicht gezeichnet werden: {e}"))?;
 
-        let mut positions: HashMap<&str, (i32, i32)> = HashMap::with_capacity(graph.nodes.len());
-        for node in &graph.nodes {
+        let mut positions: HashMap<&str, (i32, i32)> =
+            HashMap::with_capacity(graph.tree_nodes().len());
+        for node in graph.tree_nodes() {
             positions.insert(node.my_node.id.as_str(), to_pixel(node.XCOORD, node.YCOORD));
         }
 
         // 1. Kanten zuerst zeichnen
-        for node in &graph.nodes {
+        for node in graph.tree_nodes() {
             if let Some(parent_id) = node.parent.as_deref() {
                 let parent_pos = *positions.get(parent_id).ok_or_else(|| {
                     format!(
@@ -304,7 +342,7 @@ impl TreeRenderer {
         }
 
         // 2. Knotenkreise zeichnen
-        for node in &graph.nodes {
+        for node in graph.tree_nodes() {
             let (x, y) = positions[node.my_node.id.as_str()];
             root.draw(&Circle::new(
                 (x, y),
@@ -324,7 +362,7 @@ impl TreeRenderer {
             .color(&BLACK)
             .pos(Pos::new(HPos::Center, VPos::Bottom));
 
-        for node in &graph.nodes {
+        for node in graph.tree_nodes() {
             let (x, y) = positions[node.my_node.id.as_str()];
             let label_y = y - self.node_radius - self.label_offset.max(2);
             root.draw(&Text::new(
