@@ -35,7 +35,7 @@ impl ModifiedWalkerAlgorithmus {
 
     /// Vertikaler Abstand zwischen Ebenen (SECONDWALK verwendet die Tiefe).
     pub fn get_LevelSeperation(&self) -> f64 {
-        1.0
+        5.0
     }
 
     fn get_index(&self, id: &str) -> Option<usize> {
@@ -74,8 +74,8 @@ impl ModifiedWalkerAlgorithmus {
         wird dieser Wert genutzt; bei Blättern bleibt prelim(w) + distance erhalten).
         */
         if self.nodes[v].firstchild.is_none() {
-            if let Some(w_id) = self.nodes[v].leftsibling.clone() {
-                if let Some(w) = self.get_index(&w_id) {
+            if let Some(w_id) = self.nodes[v].leftsibling.as_ref() {
+                if let Some(w) = self.get_index(w_id) {
                     self.nodes[v].PRELIM = self.nodes[w].PRELIM + self.distance;
                 } else {
                     self.nodes[v].PRELIM = 0.0;
@@ -86,13 +86,14 @@ impl ModifiedWalkerAlgorithmus {
         } else {
             let mut defaultAncestor = self.nodes[v]
                 .firstchild
-                .clone()
-                .and_then(|id| self.get_index(&id))
+                .as_ref()
+                .and_then(|id| self.get_index(id))
                 .unwrap();
 
             for w_id in self.nodes[v].children.clone().unwrap() {
                 let w = self.get_index(&w_id).unwrap();
                 self.FIRSTWALK(w);
+                // Rückgabewert mit default Ancestor
                 defaultAncestor = self.APPORTION(w, defaultAncestor);
             }
 
@@ -100,20 +101,20 @@ impl ModifiedWalkerAlgorithmus {
 
             let firstchild = self.nodes[v]
                 .firstchild
-                .clone()
-                .and_then(|id| self.get_index(&id))
+                .as_ref()
+                .and_then(|id| self.get_index(id))
                 .unwrap();
 
             let lastchild = self.nodes[v]
                 .lastchild
-                .clone()
-                .and_then(|id| self.get_index(&id))
+                .as_ref()
+                .and_then(|id| self.get_index(id))
                 .unwrap();
 
             let midpoint = 0.5 * (self.nodes[firstchild].PRELIM + self.nodes[lastchild].PRELIM);
 
-            if let Some(w_id) = self.nodes[v].leftsibling.clone() {
-                let w = self.get_index(&w_id).unwrap();
+            if let Some(w_id) = self.nodes[v].leftsibling.as_ref() {
+                let w = self.get_index(w_id).unwrap();
                 self.nodes[v].PRELIM = self.nodes[w].PRELIM + self.distance;
                 self.nodes[v].MODIFIER = self.nodes[v].PRELIM - midpoint;
             } else {
@@ -122,9 +123,10 @@ impl ModifiedWalkerAlgorithmus {
         }
     }
 
+    // Änderung return defaultAncestor
     fn APPORTION(&mut self, v: usize, mut defaultAncestor: usize) -> usize {
-        if let Some(w_id) = self.nodes[v].leftsibling.clone() {
-            let w = self.get_index(&w_id).unwrap();
+        if let Some(w_id) = self.nodes[v].leftsibling.as_ref() {
+            let w = self.get_index(w_id).unwrap();
 
             let mut v_plus_i = v;
             let mut v_plus_0 = v;
@@ -148,11 +150,11 @@ impl ModifiedWalkerAlgorithmus {
             {
                 v_minus_i = v_minus_i_id;
                 v_plus_i = v_plus_i_id;
-                if let Some(nl_minus_0) = self.NEXTLEFT(v_minus_0) {
-                    v_minus_0 = nl_minus_0;
+                if let Some(v_minus_0_id) = self.NEXTLEFT(v_minus_0) {
+                    v_minus_0 = v_minus_0_id;
                 }
-                if let Some(nr_plus_0) = self.NEXTRIGHT(v_plus_0) {
-                    v_plus_0 = nr_plus_0;
+                if let Some(v_plus_0_id) = self.NEXTRIGHT(v_plus_0) {
+                    v_plus_0 = v_plus_0_id;
                 }
 
                 self.nodes[v_plus_0].ancestor = v;
@@ -175,22 +177,22 @@ impl ModifiedWalkerAlgorithmus {
             }
 
             if let Some(v_minus_i_id) = self.NEXTRIGHT(v_minus_i)
-                && self.NEXTRIGHT(v_plus_0).is_none(){
-
+                && self.NEXTRIGHT(v_plus_0).is_none()
+            {
                 self.nodes[v_plus_0].thread = Some(v_minus_i_id);
                 self.nodes[v_plus_0].MODIFIER += s_minus_i - s_plus_0;
             }
 
             if let Some(v_plus_i_id) = self.NEXTLEFT(v_plus_i)
-                && self.NEXTLEFT(v_minus_0).is_none(){
-
+                && self.NEXTLEFT(v_minus_0).is_none()
+            {
                 self.nodes[v_minus_0].thread = Some(v_plus_i_id);
                 self.nodes[v_minus_0].MODIFIER += s_plus_i - s_minus_0;
                 defaultAncestor = v;
             }
         }
 
-        // Änderung returne defaultAncestor
+        // Änderung return defaultAncestor
         defaultAncestor
     }
 
@@ -211,7 +213,7 @@ impl ModifiedWalkerAlgorithmus {
     }
 
     fn MOVESUBTREE(&mut self, w_minus: usize, w_plus: usize, shift: f64) {
-        let subtrees = (self.nodes[w_plus].number - self.nodes[w_minus].number).max(1);
+        let subtrees = self.nodes[w_plus].number - self.nodes[w_minus].number;
         self.nodes[w_plus].change -= shift / subtrees as f64;
         self.nodes[w_plus].shift += shift;
 
@@ -241,6 +243,7 @@ impl ModifiedWalkerAlgorithmus {
 
     fn ANCESTOR(&self, v_minus_i: usize, v: usize, defaultAncestor: usize) -> usize {
         let ancestor_v_minus_i = self.nodes[v_minus_i].ancestor;
+
         if self.nodes[ancestor_v_minus_i].parent == self.nodes[v].parent {
             ancestor_v_minus_i
         } else {

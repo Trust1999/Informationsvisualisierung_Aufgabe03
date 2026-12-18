@@ -84,8 +84,8 @@ impl WalkerAlgorithmus {
         self.nodes[Node].MODIFIER = 0.0;
 
         if self.nodes[Node].firstchild.is_none() || Level == self.MaxDepth {
-            if let Some(LeftSibling_id) = self.nodes[Node].leftsibling.clone() {
-                let LeftSibling = self.get_index(&LeftSibling_id).unwrap();
+            if let Some(LeftSibling_id) = self.nodes[Node].leftsibling.as_ref() {
+                let LeftSibling = self.get_index(LeftSibling_id).unwrap();
 
                 self.nodes[Node].PRELIM = self.nodes[LeftSibling].PRELIM
                     + self.SiblingSeperation
@@ -96,8 +96,8 @@ impl WalkerAlgorithmus {
         } else {
             let Leftmost = self.nodes[Node]
                 .firstchild
-                .clone()
-                .and_then(|id| self.get_index(&id))
+                .as_ref()
+                .and_then(|id| self.get_index(id))
                 .unwrap();
             let mut Rightmost = Leftmost;
 
@@ -106,8 +106,8 @@ impl WalkerAlgorithmus {
             while self.nodes[Rightmost].rightsibling.is_some() {
                 Rightmost = self.nodes[Rightmost]
                     .rightsibling
-                    .clone()
-                    .and_then(|id| self.get_index(&id))
+                    .as_ref()
+                    .and_then(|id| self.get_index(id))
                     .unwrap();
 
                 self.FIRSTWALK(Rightmost, Level + 1);
@@ -115,8 +115,8 @@ impl WalkerAlgorithmus {
 
             let midpoint = (self.nodes[Leftmost].PRELIM + self.nodes[Rightmost].PRELIM) / 2.0;
 
-            if let Some(LeftSibling_id) = self.nodes[Node].leftsibling.clone() {
-                let left_sibling = self.get_index(&LeftSibling_id).unwrap();
+            if let Some(LeftSibling_id) = self.nodes[Node].leftsibling.as_ref() {
+                let left_sibling = self.get_index(LeftSibling_id).unwrap();
 
                 self.nodes[Node].PRELIM = self.nodes[left_sibling].PRELIM
                     + self.SiblingSeperation
@@ -140,14 +140,14 @@ impl WalkerAlgorithmus {
                 self.nodes[Node].XCOORD = xTemp;
                 self.nodes[Node].YCOORD = yTemp;
 
-                if let Some(Firstchild_id) = self.nodes[Node].firstchild.clone() {
-                    let Firstchild = self.get_index(&Firstchild_id).unwrap();
+                if let Some(Firstchild_id) = self.nodes[Node].firstchild.as_ref() {
+                    let Firstchild = self.get_index(Firstchild_id).unwrap();
                     Result =
                         self.SECONDWALK(Firstchild, Level + 1, Modsum + self.nodes[Node].MODIFIER);
                 }
 
-                if Result && let Some(RightSibling_id) = self.nodes[Node].rightsibling.clone() {
-                    let RightSibling = self.get_index(&RightSibling_id).unwrap();
+                if Result && let Some(RightSibling_id) = self.nodes[Node].rightsibling.as_ref() {
+                    let RightSibling = self.get_index(RightSibling_id).unwrap();
                     // KORREKTUR: Der rechte Geschwisterknoten liegt auf derselben
                     // Ebene wie Node, also "Level" statt "Level + 1". Das PDF
                     // selbst schreibt (Figur 3) fälschlich "Level + 1" für
@@ -170,8 +170,8 @@ impl WalkerAlgorithmus {
     pub fn APPORTION(&mut self, Node: usize, Level: usize) {
         let mut Leftmost: Option<usize> = self.nodes[Node]
             .firstchild
-            .clone()
-            .and_then(|id| self.get_index(&id));
+            .as_ref()
+            .and_then(|id| self.get_index(id));
 
         let mut CompareDepth = 1;
         let DepthToStop = self.MaxDepth - Level;
@@ -181,8 +181,8 @@ impl WalkerAlgorithmus {
 
             let Neighbor_cur = match self.nodes[Leftmost_cur]
                 .leftneigborst
-                .clone()
-                .and_then(|id| self.get_index(&id))
+                .as_ref()
+                .and_then(|id| self.get_index(id))
             {
                 Some(n) => n,
                 None => break,
@@ -196,15 +196,15 @@ impl WalkerAlgorithmus {
 
             // Verlasse eher die Schleife wenn nichts mehr gefunden wird
             for _ in 0..CompareDepth {
-                let Some(AncestorLeftmost_id) = self.nodes[AncestorLeftmost].parent.clone() else {
+                let Some(AncestorLeftmost_id) = self.nodes[AncestorLeftmost].parent.as_ref() else {
                     break;
                 };
-                let Some(AncestorNeighbor_id) = self.nodes[AncestorNeighbor].parent.clone() else {
+                let Some(AncestorNeighbor_id) = self.nodes[AncestorNeighbor].parent.as_ref() else {
                     break;
                 };
 
-                AncestorLeftmost = self.get_index(&AncestorLeftmost_id).unwrap();
-                AncestorNeighbor = self.get_index(&AncestorNeighbor_id).unwrap();
+                AncestorLeftmost = self.get_index(AncestorLeftmost_id).unwrap();
+                AncestorNeighbor = self.get_index(AncestorNeighbor_id).unwrap();
 
                 RightModesum += self.nodes[AncestorLeftmost].MODIFIER;
                 LeftModesum += self.nodes[AncestorNeighbor].MODIFIER;
@@ -228,8 +228,8 @@ impl WalkerAlgorithmus {
                     LeftSiblings += 1;
                     TempPtr = self.nodes[current]
                         .leftsibling
-                        .clone()
-                        .and_then(|id| self.get_index(&id));
+                        .as_ref()
+                        .and_then(|id| self.get_index(id));
                 }
 
                 if TempPtr.is_some() {
@@ -248,9 +248,9 @@ impl WalkerAlgorithmus {
                         self.nodes[TempPtr_Some].PRELIM += MoveDistance;
                         self.nodes[TempPtr_Some].MODIFIER += MoveDistance;
                         MoveDistance -= Portion;
-                        let LeftSibling_id = self.nodes[TempPtr_Some].leftsibling.clone();
+                        let LeftSibling_id = self.nodes[TempPtr_Some].leftsibling.as_ref();
                         match LeftSibling_id {
-                            Some(l) => TempPtr_Some = self.get_index(&l).unwrap(),
+                            Some(l) => TempPtr_Some = self.get_index(l).unwrap(),
                             None => break,
                         }
                     }
@@ -265,8 +265,8 @@ impl WalkerAlgorithmus {
             } else {
                 self.nodes[Leftmost_cur]
                     .firstchild
-                    .clone()
-                    .and_then(|id| self.get_index(&id))
+                    .as_ref()
+                    .and_then(|id| self.get_index(id))
             }
         }
     }
@@ -279,8 +279,8 @@ impl WalkerAlgorithmus {
         } else {
             let mut Rightmost = self.nodes[Node]
                 .firstchild
-                .clone()
-                .and_then(|id| self.get_index(&id))
+                .as_ref()
+                .and_then(|id| self.get_index(id))
                 .unwrap();
 
             let mut Leftmost = self.GETLEFTMOST(Rightmost, Level + 1, Depth);
@@ -288,8 +288,8 @@ impl WalkerAlgorithmus {
             while Leftmost.is_none() && self.nodes[Rightmost].rightsibling.is_some() {
                 Rightmost = self.nodes[Rightmost]
                     .rightsibling
-                    .clone()
-                    .and_then(|id| self.get_index(&id))
+                    .as_ref()
+                    .and_then(|id| self.get_index(id))
                     .unwrap();
                 Leftmost = self.GETLEFTMOST(Rightmost, Level + 1, Depth);
             }

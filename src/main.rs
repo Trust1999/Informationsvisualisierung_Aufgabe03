@@ -20,9 +20,10 @@ fn main() {
     ];
 
     let mut i = 1;
-    for graph_path in graph_path_vec {
-        let mut graph_walker = walker_algorithmus::WalkerAlgorithmus::new_from_file(graph_path.into())
-            .expect("Error creating graph");
+    for (i, graph_path) in (1..).zip(graph_path_vec .into_iter()){
+        let mut graph_walker =
+            walker_algorithmus::WalkerAlgorithmus::new_from_file(graph_path.into())
+                .expect("Error creating graph");
 
         let root_id = "root";
 
@@ -57,8 +58,10 @@ fn main() {
         }
 
         let mut graph_modified_walker =
-            modified_walker_algorithmus::ModifiedWalkerAlgorithmus::new_from_file(graph_path.into())
-                .expect("Error creating graph");
+            modified_walker_algorithmus::ModifiedWalkerAlgorithmus::new_from_file(
+                graph_path.into(),
+            )
+            .expect("Error creating graph");
 
         graph_modified_walker.TREELAYOUT(root_id);
         for node in &graph_modified_walker.nodes {
@@ -82,6 +85,5 @@ fn main() {
             "Modifizierter Baum gespeichert ({} x {} Pixel)",
             width, height
         );
-        i += 1;
     }
 }
